@@ -70,6 +70,17 @@ A resilient decision-support system for fuel operations, built for the BUP CSE F
 > **Simulated environment.** FuelGuard runs only against the organizer-provided BUP Fuel Supply Simulator.
 > It does not touch real fuel infrastructure, purchases or dispatches.
 
+## Screenshots
+
+Every page, one picture each. Captured from the live site.
+
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/mission.webp" alt="Mission control"><br><sub><b>Mission control</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/decisions.webp" alt="Decisions"><br><sub><b>Decisions</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/intelligence.webp" alt="Intelligence"><br><sub><b>Intelligence</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/lab.webp" alt="Scenario lab"><br><sub><b>Scenario lab</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/architecture.webp" alt="Architecture"><br><sub><b>Architecture</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/health.webp" alt="System health"><br><sub><b>System health</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/history.webp" alt="History"><br><sub><b>History</b></sub></td></tr>
+</table>
+
 ## Quick start
 
 ```bash
