@@ -108,7 +108,7 @@ class Services:
         while True:
             await asyncio.sleep(self.settings.outcome_check_seconds)
             try:
-                await self.decisions.check_outcomes()
+                await self.decisions.housekeep()
             except Exception as exc:
                 log_event("decision.outcome_check_failed", error=repr(exc)[:200])
 

@@ -104,6 +104,47 @@ async def test_outcome_check_scores_the_twin(svc, fake_sim):
     assert rec.twin_check == {"predicted_l": 200.0, "actual_l": 240.0, "error_l": 40.0}
 
 
+async def test_housekeeping_expires_old_reviews(svc, fake_sim):
+    await svc.create(recommendation("old", tick=0))
+    fake_sim.world["instance"]["tick"] = 9
+    await svc.store.refresh()
+    await svc.housekeep()
+    assert svc.repo.get("old").approval == {"decision": "rejected", "by": "system",
+                                            "reason": "expired: older than 8 ticks, the network has changed"}
+    with pytest.raises(DecisionError) as exc:
+        await svc.approve("old", by="anadi", reason=None)
+    assert exc.value.code == "NOT_REVIEWABLE" and fake_sim.posted == {}
+
+
+async def test_a_decision_from_before_a_reset_is_not_scored_against_the_new_run(svc, fake_sim):
+    fake_sim.world["instance"]["tick"] = 40
+    await svc.store.refresh()
+    await svc.create(recommendation("before-reset", tick=40))
+    assert (await svc.approve("before-reset", by="anadi", reason=None)).stage == "submitted"
+    fake_sim.world["instance"]["tick"] = 2  # the simulator was reset
+    await svc.store.refresh()
+    await svc.housekeep()
+    record = svc.repo.get("before-reset")
+    assert record.stage == "outcome" and record.twin_check is None
+    assert record.outcome == {"complete": False, "reason": "simulator was reset"}
+
+
+async def test_the_background_loop_does_the_housekeeping(svc):
+    import asyncio
+    from types import SimpleNamespace
+
+    from app.main import Services
+    done = asyncio.Event()
+
+    async def housekeep():
+        done.set()
+    me = SimpleNamespace(settings=SimpleNamespace(outcome_check_seconds=0),
+                         decisions=SimpleNamespace(housekeep=housekeep))
+    loop = asyncio.create_task(Services._outcome_loop(me))
+    await asyncio.wait_for(done.wait(), 1)
+    loop.cancel()
+
+
 async def test_repo_buffers_when_database_is_down(tmp_path: Path):
     repo = DecisionRepo("postgresql://nobody@127.0.0.1:1/none", tmp_path / "buf.jsonl")
     rec_model = recommendation()
