@@ -157,6 +157,19 @@ def test_safety_auditor_headroom_and_veto(base_snapshot, sample_legs):
     assert any("overflow" in c.lower() for c in res_veto.concerns)
 
 
+def test_safety_auditor_adds_up_shipments_to_the_same_tank(base_snapshot):
+    # headroom is 12000 L: two shipments of 7000 L fit one by one, not together
+    leg = AllocationLeg(route_id="route-gazipur-mirpur", source_depot_id="depot-gazipur",
+                        station_id="station-mirpur", fuel_type=FuelType.PETROL, quantity=7000.0)
+    auditor = SafetyAuditorAgent()
+    res, req_human = auditor.evaluate(base_snapshot, [leg, leg])
+    assert res.status == "VETO" and req_human
+    assert len(res.concerns) == 1 and "headroom 5000L < shipment 7000L (+2000L loss)" in res.concerns[0]
+    # another fuel has its own tank
+    diesel = leg.model_copy(update={"fuel_type": FuelType.DIESEL})
+    assert auditor.evaluate(base_snapshot, [leg, diesel])[0].status == "OK"
+
+
 def test_adversarial_critic_heuristic_fallback(base_snapshot, sample_legs, sample_futures):
     critic = AdversarialCriticAgent(api_key="")  # Empty key forces deterministic fallback
     demand_ass = AgentAssessment(role=AgentRole.DEMAND_FORECASTER, status="OK")

@@ -254,7 +254,7 @@ Settings come from `.env`; see `.env.example`.
 | Database | Decision records buffer in memory and JSONL while PostgreSQL is down |
 | Fallbacks | Forecaster down → profile predictor; RL unavailable → LP or greedy; LLM fails → template explanation |
 | Copilot | An LLM answer with a number not in the facts is discarded and the template is shown |
-| Tests | 83 pytest tests: API, operator key, breaker, client, decisions, engine, RAG, RL, state and writer |
+| Tests | 88 pytest tests: API, operator key, breaker, client, decisions, engine, RAG, RL, state and writer |
 
 ## Limitations
 
