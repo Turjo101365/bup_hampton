@@ -1,0 +1,24 @@
+/* Floating Chat Window */
+.fg-chat-window {
+  position: fixed;
+  bottom: 86px;
+  right: 24px;
+  width: 400px;
+  max-width: calc(100vw - 32px);
+  height: 580px;
+  max-height: calc(100vh - 110px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgba(17, 20, 18, 0.16), 0 1px 3px rgba(17, 20, 18, 0.06);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: fg-pop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1000;
+}
+
+@keyframes fg-pop {
+  0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
