@@ -16,7 +16,9 @@ class SafetyAuditorAgent:
         status = "OK"
         requires_human = False
 
-        # Invariant 1: Check station tank headroom including in-transit
+        # Invariant 1: Check station tank headroom including in-transit fuel and the plan's other legs:
+        # two shipments that each fit can still overflow the tank together.
+        planned: dict[tuple[str, str], float] = {}
         for leg in candidate_legs:
             station = snapshot.station_map.get(leg.station_id)
             if not station:
@@ -37,7 +39,9 @@ class SafetyAuditorAgent:
             if snapshot.in_transit_totals:
                 in_transit_liters = snapshot.in_transit_totals.get(leg.station_id, {}).get(fuel_key, 0.0)
 
-            headroom = capacity - (current_inv + in_transit_liters)
+            tank = (leg.station_id, fuel_key)
+            headroom = max(0.0, capacity - (current_inv + in_transit_liters + planned.get(tank, 0.0)))
+            planned[tank] = planned.get(tank, 0.0) + leg.quantity_liters
             if leg.quantity_liters > headroom:
                 # Potential tank overflow -> fuel loss!
                 status = "VETO"
