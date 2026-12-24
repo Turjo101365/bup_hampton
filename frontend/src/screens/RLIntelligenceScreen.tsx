@@ -17,13 +17,7 @@ import { RecommendationCard } from "./rl/RecommendationCard";
 import { ReviewForm } from "./rl/ReviewForm";
 import { ModelCard } from "./rl/ModelCard";
 import { PolicyList } from "./rl/PolicyList";
-
-const QUICK_QUESTIONS = [
-  "What is the depot minimum reserve policy?",
-  "How are emergency dispatches prioritized during rail disruption?",
-  "What are the rules for Chittagong depot?",
-  "What are the spill prevention and tank ullage requirements?",
-];
+import { QUICK_QUESTIONS } from "./rl/quickQuestions";
 
 export function RLIntelligenceScreen() {
   const { snap, current, source, refresh } = useLive();
