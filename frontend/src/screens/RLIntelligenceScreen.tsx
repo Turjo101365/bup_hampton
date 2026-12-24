@@ -18,6 +18,7 @@ import { ReviewForm } from "./rl/ReviewForm";
 import { ModelCard } from "./rl/ModelCard";
 import { PolicyList } from "./rl/PolicyList";
 import { KnowledgeSearch } from "./rl/KnowledgeSearch";
+import { OverviewCards } from "./rl/OverviewCards";
 
 export function RLIntelligenceScreen() {
   const { snap, current, source, refresh } = useLive();
@@ -174,36 +175,12 @@ export function RLIntelligenceScreen() {
       </div>
 
       {/* Overview Cards */}
-      <div className="kpis" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
-        <div className="kpi">
-          <span className="kicker">RL Policy Model</span>
-          <span className="v" style={{ fontSize: 22, textTransform: "capitalize" }}>
-            {rlStats?.model_name.replace("_", " ") ?? "fuel_ppo"}
-          </span>
-          <span className="s">PPO Actor-Critic · {rlStats?.model_version ?? "v1"}</span>
-        </div>
-        <div className="kpi">
-          <span className="kicker">Inference Latency</span>
-          <span className="v" style={{ fontSize: 22 }}>
-            {rlRec?.latency_ms != null ? rlRec.latency_ms.toFixed(1) : "—"} <small>ms</small>
-          </span>
-          <span className="s">PyTorch CPU/MPS inference</span>
-        </div>
-        <div className="kpi">
-          <span className="kicker">Confidence Score</span>
-          <span className="v" style={{ fontSize: 22, color: confidencePct >= 80 ? "var(--ok)" : "var(--warn)" }}>
-            {confidencePct}%
-          </span>
-          <span className="s">Action certainty & gate threshold</span>
-        </div>
-        <div className="kpi">
-          <span className="kicker">RAG Knowledge Base</span>
-          <span className="v" style={{ fontSize: 22 }}>
-            {ragStats?.counts?.total_documents ?? 8} <small>docs</small>
-          </span>
-          <span className="s">{ragStats?.counts?.total_chunks ?? 42} indexed semantic chunks</span>
-        </div>
-      </div>
+      <OverviewCards
+        confidencePct={confidencePct}
+        ragStats={ragStats}
+        rlRec={rlRec}
+        rlStats={rlStats}
+      />
 
       {/* Main Grid: Left = RL Recommendation + Review, Right = RAG Policies & Assistant */}
       <div className="mc">
