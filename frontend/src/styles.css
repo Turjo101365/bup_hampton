@@ -7,53 +7,7 @@
 @import './styles/atoms.css';
 @import './styles/cards.css';
 @import './styles/lab-pages.css';
-
-/* ======================================================================================================
-   Redesign: three primary pages, one focal point each. Same tokens, new hierarchy.
-   ====================================================================================================== */
-
-/* nav: technical pages as a quiet secondary group */
-.nav-tech { display: flex; flex-direction: column; gap: 1px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
-.nav-tech .kicker { padding: 0 12px 6px; font-size: 10px; }
-.nav-tech a { padding: 7px 12px; font-size: 13px; color: var(--ink-3); }
-@media (max-width: 900px) { .nav-tech { flex-direction: row; margin: 0; padding: 0 0 0 8px; border-top: 0; border-left: 1px solid var(--line); } .nav-tech .kicker { display: none; } }
-
-/* human-control badge */
-.ctrl { position: relative; }
-.ctrl-btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 99px; padding: 8px 14px 8px 11px; font: 600 13px/1 var(--f-body); cursor: pointer; background: var(--surface); box-shadow: var(--shadow); }
-.ctrl-btn svg { width: 16px; height: 16px; }
-.ctrl-btn.warn { background: var(--warn-bg); color: #6b4000; } .ctrl-btn.ok { background: var(--ok-bg); color: var(--ok); }
-.ctrl-btn:hover { box-shadow: 0 0 0 2px var(--lime) inset, var(--shadow); }
-.ctrl-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: min(440px, calc(100vw - 32px)); background: var(--surface); border-radius: var(--r); padding: 18px; box-shadow: 0 12px 40px rgba(17, 20, 18, .16); display: flex; flex-direction: column; gap: 8px; max-height: 80vh; overflow: auto; }
-
-/* Overview: status banner */
-.status { display: flex; align-items: center; gap: 16px; background: var(--surface); border-radius: var(--r); padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 14px; flex-wrap: wrap; border-left: 6px solid var(--ok); }
-.status.warn { border-left-color: var(--warn); } .status.crit { border-left-color: var(--crit); }
-.status > .grow { flex: 1 1 300px; }
-.status h2 { font-size: 22px; } .status p { color: var(--ink-2); margin-top: 3px; font-size: 14.5px; }
-.status-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--ok); flex: none; box-shadow: 0 0 0 5px var(--ok-bg); }
-.status.warn .status-dot { background: var(--warn); box-shadow: 0 0 0 5px var(--warn-bg); } .status.crit .status-dot { background: var(--crit); box-shadow: 0 0 0 5px var(--crit-bg); }
-.minis { display: flex; gap: 22px; flex-wrap: wrap; }
-.mini { display: flex; flex-direction: column; gap: 3px; min-width: 84px; }
-.mini .v { font: 700 22px/1 var(--f-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.mini .l { font-size: 11.5px; color: var(--ink-2); max-width: 110px; line-height: 1.25; }
-
-/* Overview: the one card that matters */
-.attn { background: var(--dark); color: var(--on-dark); border-radius: var(--r); padding: 26px; display: flex; flex-direction: column; gap: 18px; position: relative; overflow: hidden; height: 100%; }
-.attn::after { content: ""; position: absolute; right: -80px; top: -80px; width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(circle, rgba(200, 242, 90, .28), transparent 70%); pointer-events: none; }
-.attn h2 { font-size: 30px; letter-spacing: -.03em; }
-.attn-line { font: 600 19px/1.3 var(--f-display); color: #ffd6a3; }
-.attn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.attn-grid > div { background: var(--dark-2); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; line-height: 1.4; }
-.attn-grid .kicker { color: var(--on-dark-2); }
-@media (max-width: 760px) { .attn-grid { grid-template-columns: minmax(0, 1fr); } }
-.btn.ghost-dark { background: transparent; border-color: #2e342d; color: var(--on-dark); }
-.btn.ghost-dark:hover { border-color: var(--on-dark-2); }
-.allclear { display: flex; flex-direction: column; gap: 12px; padding: 26px; height: 100%; }
-.allclear h2 { font-size: 26px; }
-.rowbtn { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; text-align: left; cursor: pointer; font-size: 14px; }
-.rowbtn:hover b { text-decoration: underline; }
-.sdot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink-3); flex: none; } .sdot.crit { background: var(--crit); } .sdot.warn { background: var(--warn); }
+@import './styles/overview.css';
 
 /* Decision Center */
 .story { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 14px; }
