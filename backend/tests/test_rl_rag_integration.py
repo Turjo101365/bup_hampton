@@ -129,6 +129,24 @@ def test_rl_fallback_behavior_when_unhealthy(integrated_snapshot, monkeypatch):
     assert "rl_policy" in rec.fallback_used
 
 
+def test_an_unsure_or_untrained_rl_model_is_not_the_default_policy(integrated_snapshot, monkeypatch):
+    monkeypatch.setenv("DEFAULT_POLICY", "rl-ppo")
+    intel = IntelligenceService()
+    answer = {"is_valid": True, "allocation_leg": None, "confidence": 0.95}
+    monkeypatch.setattr(intel.rl_predictor, "predict_recommendation", lambda *_: answer)
+
+    def selected():
+        return intel.evaluate_and_recommend(integrated_snapshot, enable_multiagent=False).selected_candidate_id
+
+    monkeypatch.setattr(intel.rl_predictor, "loaded", True)
+    assert selected() == "rl-ppo"
+    answer["confidence"] = 0.79
+    assert selected() in ("lp-v2", "greedy-v1")
+    answer["confidence"] = 0.95
+    monkeypatch.setattr(intel.rl_predictor, "loaded", False)
+    assert selected() in ("lp-v2", "greedy-v1")
+
+
 def test_copilot_explanation_with_grounded_rag_context(integrated_snapshot):
     explainer = Explainer()
     intel = IntelligenceService()

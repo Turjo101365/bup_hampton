@@ -23,6 +23,7 @@ from app.contracts import (
     Recommendation,
     SignalSeverity,
 )
+from app.decisions.gate import RL_MIN_CONFIDENCE
 from app.intel.baseline import fallback_predict
 from app.intel.detection import DetectionEngine
 from app.intel.greedy import GreedyPolicy
@@ -175,6 +176,7 @@ class IntelligenceService:
         fallback_used: list[str] = []
         rl_legs: list[AllocationLeg] = []
         rl_candidate_available = False
+        rl_confidence = 0.0
         try:
             rl_out = self.rl_predictor.predict_recommendation(snapshot, forecasts)
             if rl_out.get("is_valid"):
@@ -182,6 +184,8 @@ class IntelligenceService:
                 if alloc is not None:
                     rl_legs = [alloc]
                 rl_candidate_available = True
+                # an untrained network has nothing to be confident about
+                rl_confidence = float(rl_out.get("confidence") or 0.0) if self.rl_predictor.loaded else 0.0
             else:
                 fallback_used.append("rl_policy")
                 FALLBACKS.labels(component="rl_policy").inc()
@@ -271,7 +275,7 @@ class IntelligenceService:
             candidates.append(Candidate(id="rl-ppo", policy="rl-ppo", legs=rl_legs))
 
         active_override = os.getenv("DEFAULT_POLICY", "").lower()
-        if active_override == "rl-ppo" and rl_candidate_available:
+        if active_override == "rl-ppo" and rl_candidate_available and rl_confidence >= RL_MIN_CONFIDENCE:
             selected_candidate_id = "rl-ppo"
             policy_name = "rl-ppo"
         else:
@@ -311,6 +315,8 @@ class IntelligenceService:
             "forecast_model": "fc-v1",
             "deployment": deployment_ver,
         }
+        if rl_candidate_available:
+            versions["rl_confidence"] = f"{rl_confidence:.2f}"
 
         rec = Recommendation(
             id=rec_id,

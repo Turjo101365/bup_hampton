@@ -26,6 +26,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.contracts import Candidate, ComponentHealth, NetworkSnapshot, Recommendation
 from app.decisions.gate import (
+    RL_MIN_CONFIDENCE,
     AutonomyController,
     Guardrails,
     compute_factors,
@@ -75,20 +76,32 @@ def _fixture_recommender(snap: NetworkSnapshot, history: list | None) -> Recomme
     return Recommendation.model_validate(data)
 
 
+def _rl_is_uncertain(rec: Recommendation) -> bool:
+    return float(rec.versions.get("rl_confidence", 0)) < RL_MIN_CONFIDENCE
+
+
 def apply_policy(rec: Recommendation, active: str | None) -> Recommendation:
-    """Offer every Twin future as a candidate and select the active policy when the Twin has it."""
+    """Offer every Twin future as a candidate and select the active policy when the Twin has it.
+
+    The RL policy is only followed when the model is confident. Otherwise the recommender's own choice
+    (LP or greedy) is used and the fallback is recorded, so the gate and the operator see it."""
     futures = futures_of(rec)
     cands = [Candidate(id=f.candidate_id, policy=f.candidate_id, legs=f.legs) for f in futures
              if f.legs or f.candidate_id == "noop"]
     if not cands:
         return rec
     ids = {c.id for c in cands}
+    fallback = rec.fallback_used
+    if active == "rl-ppo" and _rl_is_uncertain(rec):
+        active = None
+        if "rl_policy" not in fallback:
+            fallback = [*fallback, "rl_policy"]
     chosen = active if active in ids else (rec.policy if rec.policy in ids else rec.selected_candidate_id)
     if chosen not in ids:
         return rec
     legs = next(c.legs for c in cands if c.id == chosen)
     return rec.model_copy(update={"candidates": cands, "selected_candidate_id": chosen, "legs": legs,
-                                  "policy": chosen, "futures": futures,
+                                  "policy": chosen, "futures": futures, "fallback_used": fallback,
                                   "versions": {**rec.versions, "policy": chosen}})
 
 
