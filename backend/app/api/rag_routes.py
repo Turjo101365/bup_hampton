@@ -1,18 +1,21 @@
 """FastAPI endpoints for FuelGuard RAG knowledge ingestion and search."""
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
+from app.api.auth import require_operator
+from app.obs.logging import log_event
 from app.rag.pipeline import get_rag_pipeline
 
 router = APIRouter(prefix="/api/rag", tags=["RAG"])
 
 
 class IngestRequest(BaseModel):
-    data_dir: str | None = Field(None, description="Optional path to directory to ingest")
+    data_dir: str | None = Field(None, description="Optional sub-folder of the knowledge base")
     force: bool = Field(False, description="Force re-embedding of unchanged documents")
 
 
@@ -35,17 +38,35 @@ def _pipeline(request: Request):
     return get_rag_pipeline(dsn=dsn)
 
 
-@router.post("/ingest", summary="Ingest or update documents in the RAG knowledge base")
+def _knowledge_folder(root: Path, name: str | None) -> Path:
+    """A folder of the knowledge base. Paths that lead out of it are refused."""
+    base = root.resolve()
+    folder = (base / name).resolve() if name else base
+    if not folder.is_relative_to(base) or not folder.is_dir():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"code": "FOLDER_NOT_FOUND", "message": "data_dir must be a folder inside the knowledge base."},
+        )
+    return folder
+
+
+@router.post(
+    "/ingest",
+    summary="Ingest or update documents in the RAG knowledge base",
+    dependencies=[Depends(require_operator)],
+)
 async def ingest_documents(body: IngestRequest, request: Request) -> dict[str, Any]:
     pipeline = _pipeline(request)
+    folder = _knowledge_folder(pipeline.data_dir, body.data_dir)
     try:
-        res = pipeline.ingest(data_dir=body.data_dir, force=body.force)
+        res = pipeline.ingest(data_dir=folder, force=body.force)
         await pipeline.store.persist_all()
         return res
     except Exception as exc:
+        log_event("rag.ingest_failed", error=repr(exc))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"code": "INGESTION_FAILED", "message": str(exc)},
+            detail={"code": "INGESTION_FAILED", "message": "The documents could not be ingested; see the server log."},
         ) from exc
 
 
