@@ -8,6 +8,7 @@ import { Chip, Skeleton } from '../components/ui';
 import { approxHours, planName, techName } from '../lib/copy';
 import { activeEvents, arrival, constraintChecks, demandEvidence, describeActive, focus, impact, situation, summarize, uniqueSignals, whyBullets, type DemandEvidence, type DemandObs, type Impact } from '../lib/derive';
 import { fuelName, humanize, litres, pct, placeName, recConstraints, recLegs, recPolicy, simClock } from '../lib/format';
+import { invOf } from './decision/stock';
 
 type St = 'done' | 'wait' | 'off';
 
@@ -180,11 +181,6 @@ function problemShort(snap: NetworkSnapshot, f: NonNullable<ReturnType<typeof fo
 }
 
 const simClockAt = (snap: NetworkSnapshot, tick: number) => simClock({ ...snap, tick });
-const invOf = (snap: NetworkSnapshot, f: NonNullable<ReturnType<typeof focus>>) => {
-  const r = f.risk;
-  return r?.current_inventory && r.current_inventory > 0 ? r.current_inventory : snap.stations.find((s) => s.id === f.station_id)?.inventory[f.fuel] ?? 0;
-};
-
 // ---------------------------------------------------------------- 1 · technical disclosures
 
 function Detected({ snap, rec, ev, live }: { snap: NetworkSnapshot; rec: Recommendation; ev: DemandEvidence | null; live: boolean }) {
