@@ -6,7 +6,6 @@ from app.config import Settings
 from app.contracts import (
     FUELS,
     Depot,
-    FuelType,
     NetworkSnapshot,
     Route,
     Station,
@@ -15,7 +14,6 @@ from app.explain.service import Explainer
 from app.intel.service import IntelligenceService
 from app.main import create_app
 from app.rag.pipeline import get_rag_pipeline
-from app.rl.inference.predictor import get_rl_predictor
 
 
 @pytest.fixture

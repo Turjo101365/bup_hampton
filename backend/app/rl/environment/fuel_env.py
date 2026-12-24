@@ -9,14 +9,13 @@ import copy
 import json
 from pathlib import Path
 from typing import Any
+
 import gymnasium as gym
-from gymnasium import spaces
 import numpy as np
+from gymnasium import spaces
 
 from app.contracts import (
     FUELS,
-    AllocationLeg,
-    FuelType,
     InTransitLeg,
     NetworkSnapshot,
 )

@@ -1,17 +1,16 @@
 """Unit and integration tests for FuelGuard RAG ingestion, retrieval, and API."""
-from pathlib import Path
 import pytest
 from starlette.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
-from app.rag.ingestion.chunker import DocumentChunk, TextChunker, estimate_tokens
+from app.rag.ingestion.chunker import DocumentChunk, TextChunker
 from app.rag.ingestion.embeddings import EmbeddingGenerator, cosine_similarity
-from app.rag.ingestion.loaders import DocumentLoader, LoadedDocument
-from app.rag.pipeline import RAGPipeline, get_rag_pipeline
+from app.rag.ingestion.loaders import DocumentLoader
+from app.rag.pipeline import RAGPipeline
 from app.rag.retrieval.filters import MetadataFilter, apply_filters
 from app.rag.retrieval.reranker import ResultReranker
-from app.rag.retrieval.retriever import HybridRetriever, RetrievalResult
+from app.rag.retrieval.retriever import HybridRetriever
 from app.rag.store import RAGStore
 
 

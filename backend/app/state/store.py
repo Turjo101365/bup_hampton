@@ -58,11 +58,21 @@ class StateStore:
     def _init_baseline(self) -> None:
         """Populate initial baseline snapshot from simulator_tick0 fixture on cold start."""
         try:
-            from pathlib import Path
             import json
+            from pathlib import Path
+
             from pydantic import TypeAdapter
+
             from app.contracts import (
-                Allocation, Depot, Instance, Region, Route, SimEvent, SimMetrics, Station, SupplyArrival
+                Allocation,
+                Depot,
+                Instance,
+                Region,
+                Route,
+                SimEvent,
+                SimMetrics,
+                Station,
+                SupplyArrival,
             )
             file_path = Path(__file__).resolve()
             candidates = [

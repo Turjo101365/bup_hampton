@@ -19,6 +19,7 @@ from app.rag.retrieval.reranker import ResultReranker
 from app.rag.retrieval.retriever import HybridRetriever, RetrievalResult
 from app.rag.store import RAGStore
 
+
 def find_default_data_dir() -> Path:
     env_dir = os.getenv("RAG_DATA_DIR")
     if env_dir and Path(env_dir).is_dir():
@@ -122,8 +123,8 @@ class RAGPipeline:
         return {"answer": answer, "sources": citations, "results": [r.as_dict() for r in results], "mode": "extractive"}
 
     def _synthesize_llm(self, query: str, results: list[RetrievalResult], api_key: str) -> str:
-        from langchain_openai import ChatOpenAI
         from langchain_core.messages import HumanMessage, SystemMessage
+        from langchain_openai import ChatOpenAI
 
         context_blocks = []
         for i, r in enumerate(results, start=1):

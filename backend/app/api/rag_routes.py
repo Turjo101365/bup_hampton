@@ -46,7 +46,7 @@ async def ingest_documents(body: IngestRequest, request: Request) -> dict[str, A
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail={"code": "INGESTION_FAILED", "message": str(exc)},
-        )
+        ) from exc
 
 
 @router.post("/search", summary="Search RAG knowledge base with semantic similarity and metadata filtering")

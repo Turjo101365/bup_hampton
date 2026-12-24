@@ -15,6 +15,7 @@ from typing import Any
 import httpx
 
 from app.contracts import (
+    AllocationLeg,
     Candidate,
     ForecastResponse,
     FuelType,

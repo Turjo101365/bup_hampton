@@ -8,7 +8,7 @@ from uuid import uuid4
 import httpx
 
 from app.chat.contracts import ChatMessage, ChatResponse
-from app.chat.prompts import SYSTEM_PROMPT, STARTER_PROMPTS, build_live_context
+from app.chat.prompts import STARTER_PROMPTS, SYSTEM_PROMPT, build_live_context
 from app.chat.repo import ChatRepo
 from app.contracts import ComponentHealth
 from app.obs.logging import log_event

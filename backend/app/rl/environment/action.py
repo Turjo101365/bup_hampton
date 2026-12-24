@@ -7,12 +7,10 @@ dispatch limits, and station tank headroom before any action can reach the write
 from __future__ import annotations
 
 from typing import Any
-import numpy as np
 
 from app.contracts import (
     FUELS,
     AllocationLeg,
-    FuelType,
     NetworkSnapshot,
     RouteStatus,
     StationStatus,

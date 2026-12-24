@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -206,8 +205,8 @@ class DocumentLoader:
                 if p.text.strip():
                     text_lines.append(p.text.strip())
         except ImportError:
-            import zipfile
             import xml.etree.ElementTree as ET
+            import zipfile
             try:
                 with zipfile.ZipFile(str(path)) as z:
                     xml_content = z.read("word/document.xml")

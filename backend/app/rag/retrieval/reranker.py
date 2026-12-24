@@ -6,7 +6,7 @@ exact numerical constraint citations, and diversity.
 from __future__ import annotations
 
 import re
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.rag.retrieval.retriever import RetrievalResult
 
@@ -21,7 +21,6 @@ class ResultReranker:
             return []
 
         query_clean = query.strip().lower()
-        query_words = re.findall(r"\b[a-zA-Z0-9_\-\.%]+\b", query_clean)
         is_policy_query = any(w in query_clean for w in ("rule", "policy", "reserve", "allowed", "constraint", "limit", "must"))
 
         reranked: list[tuple[float, RetrievalResult]] = []
