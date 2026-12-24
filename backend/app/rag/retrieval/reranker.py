@@ -3,6 +3,7 @@
 Refines initial semantic search candidates by scoring term adjacency, policy relevance,
 exact numerical constraint citations, and diversity.
 """
+
 from __future__ import annotations
 
 import re
@@ -21,7 +22,9 @@ class ResultReranker:
             return []
 
         query_clean = query.strip().lower()
-        is_policy_query = any(w in query_clean for w in ("rule", "policy", "reserve", "allowed", "constraint", "limit", "must"))
+        is_policy_query = any(
+            w in query_clean for w in ("rule", "policy", "reserve", "allowed", "constraint", "limit", "must")
+        )
 
         reranked: list[tuple[float, RetrievalResult]] = []
 
@@ -45,16 +48,21 @@ class ResultReranker:
 
             # Clamp score between 0.0 and 1.0
             score = max(0.0, min(1.0, score))
-            reranked.append((score, RetrievalResult(
-                content=res.content,
-                source=res.source,
-                page=res.page,
-                category=res.category,
-                score=score,
-                document_id=res.document_id,
-                section=res.section,
-                metadata=res.metadata,
-            )))
+            reranked.append(
+                (
+                    score,
+                    RetrievalResult(
+                        content=res.content,
+                        source=res.source,
+                        page=res.page,
+                        category=res.category,
+                        score=score,
+                        document_id=res.document_id,
+                        section=res.section,
+                        metadata=res.metadata,
+                    ),
+                )
+            )
 
         reranked.sort(key=lambda x: x[0], reverse=True)
         return [r for _, r in reranked[:top_k]]

@@ -4,6 +4,7 @@ Translates discrete/multi-discrete agent outputs into valid AllocationLeg contra
 and strictly validates allocations against route disruptions, depot reserve floors,
 dispatch limits, and station tank headroom before any action can reach the writer.
 """
+
 from __future__ import annotations
 
 from typing import Any
@@ -28,9 +29,7 @@ class RLActionSpace:
         # Non-zero dispatch quantities
         self.dispatch_quantities = [q for q in self.quantity_levels if q > 0.0]
 
-    def get_action_combinations(
-        self, snapshot: NetworkSnapshot
-    ) -> list[dict[str, Any]]:
+    def get_action_combinations(self, snapshot: NetworkSnapshot) -> list[dict[str, Any]]:
         """Enumerates possible (depot, station, fuel, quantity, route) tuples."""
         depots = sorted(snapshot.depots, key=lambda d: d.id)
         stations = sorted(snapshot.stations, key=lambda s: s.id)
@@ -71,9 +70,7 @@ class RLActionSpace:
     def num_actions(self, snapshot: NetworkSnapshot) -> int:
         return len(self.get_action_combinations(snapshot))
 
-    def decode_action(
-        self, action_idx: int, snapshot: NetworkSnapshot
-    ) -> AllocationLeg | None:
+    def decode_action(self, action_idx: int, snapshot: NetworkSnapshot) -> AllocationLeg | None:
         """Translates discrete action index into an AllocationLeg or None (no-op)."""
         combos = self.get_action_combinations(snapshot)
         if action_idx <= 0 or action_idx >= len(combos):
@@ -124,7 +121,11 @@ def validate_action(
     depot_id = leg.source_depot_id or route.depot_id
     station_id = leg.station_id or route.station_id
     if route.depot_id != depot_id or route.station_id != station_id:
-        return False, f"Route {leg.route_id} connects {route.depot_id}->{route.station_id}, not {depot_id}->{station_id}", None
+        return (
+            False,
+            f"Route {leg.route_id} connects {route.depot_id}->{route.station_id}, not {depot_id}->{station_id}",
+            None,
+        )
 
     # 2. Station validation
     station = stations.get(station_id)
@@ -149,13 +150,21 @@ def validate_action(
     reserve_floor = rails.depot_reserve_fraction * depot_cap
 
     if (depot_inv - leg.quantity) < (reserve_floor - 1e-6):
-        return False, f"Dispatch would draw {depot_id} {leg.fuel_type.value} inventory ({depot_inv:,.0f} L) below required 10% reserve ({reserve_floor:,.0f} L)", None
+        return (
+            False,
+            f"Dispatch would draw {depot_id} {leg.fuel_type.value} inventory ({depot_inv:,.0f} L) below required 10% reserve ({reserve_floor:,.0f} L)",
+            None,
+        )
 
     # 5. Depot dispatch rate limit per tick
     committed = snapshot.dispatched_this_tick.get(depot_id, 0.0)
     max_dispatch = depot.dispatch_capacity_per_tick or 12000.0
     if committed + leg.quantity > max_dispatch + 1e-6:
-        return False, f"Dispatch would exceed {depot_id} per-tick capacity ({committed + leg.quantity:,.0f} L > {max_dispatch:,.0f} L)", None
+        return (
+            False,
+            f"Dispatch would exceed {depot_id} per-tick capacity ({committed + leg.quantity:,.0f} L > {max_dispatch:,.0f} L)",
+            None,
+        )
 
     # 6. Station tank headroom validation
     station_cap = station.capacity.get(leg.fuel_type, 25000.0) or 25000.0
@@ -166,6 +175,10 @@ def validate_action(
 
     # Overflow limit: inventory + in_transit + new shipment should not exceed 105% of capacity
     if station_inv + in_transit_val + leg.quantity > (station_cap * 1.05):
-        return False, f"Station {station_id} tank would overflow ({station_inv + in_transit_val + leg.quantity:,.0f} L > {station_cap:,.0f} L)", None
+        return (
+            False,
+            f"Station {station_id} tank would overflow ({station_inv + in_transit_val + leg.quantity:,.0f} L > {station_cap:,.0f} L)",
+            None,
+        )
 
     return True, None, leg

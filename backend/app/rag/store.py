@@ -3,6 +3,7 @@
 Supports asynchronous PostgreSQL persistence, in-memory caching for zero-latency
 retrieval, and JSONL disk journal fallback.
 """
+
 from __future__ import annotations
 
 import json
@@ -55,6 +56,7 @@ class RAGStore:
         if not self.dsn:
             return
         import asyncpg
+
         try:
             if self._pool is None:
                 self._pool = await asyncpg.create_pool(self.dsn, min_size=1, max_size=3, timeout=5)
@@ -88,7 +90,15 @@ class RAGStore:
                             ON CONFLICT (document_id) DO UPDATE
                             SET filename = EXCLUDED.filename, category = EXCLUDED.category, checksum = EXCLUDED.checksum, metadata = EXCLUDED.metadata
                             """,
-                            d.document_id, d.filename, d.category, d.document_type, d.version, d.year, d.section, d.checksum, json.dumps(d.metadata, default=str)
+                            d.document_id,
+                            d.filename,
+                            d.category,
+                            d.document_type,
+                            d.version,
+                            d.year,
+                            d.section,
+                            d.checksum,
+                            json.dumps(d.metadata, default=str),
                         )
                     for c in self._chunks.values():
                         await con.execute(
@@ -98,7 +108,14 @@ class RAGStore:
                             ON CONFLICT (chunk_id) DO UPDATE
                             SET content = EXCLUDED.content, page = EXCLUDED.page, section = EXCLUDED.section, embedding = EXCLUDED.embedding, metadata = EXCLUDED.metadata
                             """,
-                            c.chunk_id, c.document_id, c.chunk_index, c.content, c.page, c.section, c.embedding, json.dumps(c.metadata, default=str)
+                            c.chunk_id,
+                            c.document_id,
+                            c.chunk_index,
+                            c.content,
+                            c.page,
+                            c.section,
+                            c.embedding,
+                            json.dumps(c.metadata, default=str),
                         )
             log_event("rag.persisted_to_db", documents=len(self._documents), chunks=len(self._chunks))
         except Exception as exc:

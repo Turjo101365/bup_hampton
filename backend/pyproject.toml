@@ -11,6 +11,15 @@ target-version = "py312"
 select = ["E", "F", "W", "I", "B", "UP"]
 ignore = ["E731", "B008", "UP040", "UP046"]
 
+# These lines are prompts, SQL and messages: wrapping them would only make them harder to read
+[tool.ruff.lint.per-file-ignores]
+"app/chat/prompts.py" = ["E501"]
+"app/chat/service.py" = ["E501"]
+"app/rag/pipeline.py" = ["E501"]
+"app/rag/store.py" = ["E501"]
+"app/rl/environment/action.py" = ["E501"]
+"app/rl/environment/fuel_env.py" = ["E501"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

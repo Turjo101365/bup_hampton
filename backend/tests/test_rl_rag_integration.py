@@ -1,4 +1,5 @@
 """Integration tests for FuelGuard RAG + RL + LangGraph + Decision Lifecycle."""
+
 import pytest
 from starlette.testclient import TestClient
 
@@ -21,8 +22,18 @@ def integrated_snapshot():
     return NetworkSnapshot(
         tick=16,
         depots=[
-            Depot(id="Gazipur", dispatch_capacity_per_tick=12000.0, capacity={f: 90000.0 for f in FUELS}, inventory={f: 80000.0 for f in FUELS}),
-            Depot(id="Patiya", dispatch_capacity_per_tick=11000.0, capacity={f: 80000.0 for f in FUELS}, inventory={f: 65000.0 for f in FUELS}),
+            Depot(
+                id="Gazipur",
+                dispatch_capacity_per_tick=12000.0,
+                capacity={f: 90000.0 for f in FUELS},
+                inventory={f: 80000.0 for f in FUELS},
+            ),
+            Depot(
+                id="Patiya",
+                dispatch_capacity_per_tick=11000.0,
+                capacity={f: 80000.0 for f in FUELS},
+                inventory={f: 65000.0 for f in FUELS},
+            ),
         ],
         stations=[
             Station(id="Tongi", capacity={f: 25000.0 for f in FUELS}, inventory={f: 4000.0 for f in FUELS}),
@@ -31,10 +42,38 @@ def integrated_snapshot():
             Station(id="Agrabad", capacity={f: 25000.0 for f in FUELS}, inventory={f: 10000.0 for f in FUELS}),
         ],
         routes=[
-            Route(id="Route_1", source_depot_id="Gazipur", destination_station_id="Tongi", transit_ticks=1, max_shipment=5000.0, status="AVAILABLE"),
-            Route(id="Route_2", source_depot_id="Gazipur", destination_station_id="Airport", transit_ticks=2, max_shipment=5000.0, status="AVAILABLE"),
-            Route(id="Route_3", source_depot_id="Patiya", destination_station_id="Chittagong Port", transit_ticks=1, max_shipment=5000.0, status="AVAILABLE"),
-            Route(id="Route_4", source_depot_id="Patiya", destination_station_id="Agrabad", transit_ticks=2, max_shipment=5000.0, status="AVAILABLE"),
+            Route(
+                id="Route_1",
+                source_depot_id="Gazipur",
+                destination_station_id="Tongi",
+                transit_ticks=1,
+                max_shipment=5000.0,
+                status="AVAILABLE",
+            ),
+            Route(
+                id="Route_2",
+                source_depot_id="Gazipur",
+                destination_station_id="Airport",
+                transit_ticks=2,
+                max_shipment=5000.0,
+                status="AVAILABLE",
+            ),
+            Route(
+                id="Route_3",
+                source_depot_id="Patiya",
+                destination_station_id="Chittagong Port",
+                transit_ticks=1,
+                max_shipment=5000.0,
+                status="AVAILABLE",
+            ),
+            Route(
+                id="Route_4",
+                source_depot_id="Patiya",
+                destination_station_id="Agrabad",
+                transit_ticks=2,
+                max_shipment=5000.0,
+                status="AVAILABLE",
+            ),
         ],
         in_transit=[],
         events=[],
