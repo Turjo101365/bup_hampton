@@ -109,7 +109,7 @@ described in [docs/backend-integration.md](backend-integration.md).
 | POST | `/api/explain` · `/api/copilot/investigate` · `/api/copilot/summary` | Copilot (read-only): explain a decision, ask about a station, summarize |
 | GET | `/api/copilot/incident-report?from_tick=&to_tick=` · `/api/copilot/info` | Incident report from events + decisions; copilot / tracing status |
 | GET | `/api/scoreboard` | Counterfactual scoreboard (projected) + verified Twin error |
-| POST | `/api/rag/ingest` | Ingest or update documents from `rag_data/` into vector store |
+| POST | `/api/rag/ingest` | Ingest or update documents from `rag_data/` into vector store (operator key) |
 | POST | `/api/rag/search` | Semantic similarity search with category and metadata filtering |
 | POST | `/api/rag/ask` | Grounded question answering citing verified policy and project sources |
 | GET | `/api/rag/stats` | RAG knowledge base statistics and indexed document counts |
@@ -206,7 +206,7 @@ FuelGuard incorporates a specialized RAG engine that provides verifiable domain 
 1. **Regenerate from Codebase:** Run `python scripts/generate_rag_docs.py` to re-extract live configurations and schemas into `rag_data/`. Files with `manual_edit: true` frontmatter are safeguarded from being overwritten.
 2. **Trigger Vector Ingestion:**
    ```bash
-   curl -X POST http://localhost:8080/api/rag/ingest -H "Content-Type: application/json" -d '{"force": false}'
+   curl -X POST http://localhost:8080/api/rag/ingest -H "X-Operator-Key: $OPERATOR_KEY" -H "Content-Type: application/json" -d '{"force": false}'
    ```
 3. **Query the Knowledge Base:**
    ```bash

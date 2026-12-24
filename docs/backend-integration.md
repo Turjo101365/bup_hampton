@@ -81,7 +81,7 @@ The RAG pipeline provides grounded domain rules and policies to the intelligence
 |---|---|---|
 | `/api/rag/search` | POST | `{"query": str, "category": str?, "top_k": int}` · Returns ranked semantic + BM25 chunks. |
 | `/api/rag/ask` | POST | `{"query": str, "category": str?, "top_k": int}` · Returns grounded answer with cited document sources. |
-| `/api/rag/ingest` | POST | `{"data_dir": str?, "force": bool}` · Scans documents, hashes SHA-256, chunks, embeds, persists. |
+| `/api/rag/ingest` | POST | `{"data_dir": str?, "force": bool}`, operator key · `data_dir` is a folder inside `rag_data/` · Scans documents, hashes SHA-256, chunks, embeds, persists. |
 | `/api/rag/stats` | GET | Knowledge store statistics, document counts per category, and health status. |
 
 ### Adding Knowledge Documents
