@@ -1,0 +1,96 @@
+/* Message Meta */
+.fg-msg-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 10.5px;
+}
+
+.fg-bubble.user .fg-msg-meta {
+  color: var(--on-dark-2);
+  justify-content: flex-end;
+}
+
+.fg-bubble.assistant .fg-msg-meta {
+  color: var(--ink-3);
+  justify-content: flex-start;
+}
+
+.fg-source-tag {
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.fg-source-tag.llm {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.fg-source-tag.knowledge_base {
+  background: var(--sunken);
+  color: var(--ink-2);
+}
+
+.fg-retry-btn {
+  background: none;
+  border: none;
+  color: var(--crit);
+  font-weight: 600;
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+/* Typing Indicator */
+.fg-typing-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fg-typing-indicator .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  animation: fg-bounce 1.4s infinite ease-in-out both;
+}
+
+.fg-typing-indicator .dot:nth-child(1) { animation-delay: -0.32s; }
+.fg-typing-indicator .dot:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes fg-bounce {
+  0%, 80%, 100% { transform: scale(0); }
+  40% { transform: scale(1); }
+}
+
+/* Scroll Bottom Button */
+.fg-scroll-bottom-btn {
+  position: absolute;
+  bottom: 80px;
+  right: 20px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--ink-2);
+  transition: transform 0.15s, background 0.15s;
+}
+
+.fg-scroll-bottom-btn:hover {
+  background: var(--sunken);
+  color: var(--ink);
+  transform: translateY(-2px);
+}
