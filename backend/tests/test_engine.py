@@ -106,6 +106,22 @@ def test_policy_switch_selects_the_twin_candidate():
     assert apply_policy(rec, "unknown").selected_candidate_id == "lp-v2"
 
 
+def test_an_uncertain_rl_plan_falls_back_and_says_so():
+    legs = [AllocationLeg(route_id="r", source_depot_id="d", station_id="s", fuel_type="PETROL", quantity=q)
+            for q in (5000, 3000)]
+    rec = Recommendation(id="x", tick=1, created_at="2026-01-01T00:00:00Z", policy="lp-v2", legs=[legs[1]],
+                         twin_futures=[{"candidate_id": "noop", "network_unmet_liters": 900.0},
+                                       {"candidate_id": "lp-v2", "network_unmet_liters": 200.0, "legs": [legs[1]]},
+                                       {"candidate_id": "rl-ppo", "network_unmet_liters": 300.0, "legs": [legs[0]]}])
+    unsure = rec.model_copy(update={"versions": {"rl_confidence": "0.04"}})
+    for r in (rec, unsure):  # no confidence reported counts as unsure
+        out = apply_policy(r, "rl-ppo")
+        assert out.selected_candidate_id == "lp-v2" and out.legs[0].quantity == 3000
+        assert out.fallback_used == ["rl_policy"] and "rl-ppo" in {c.id for c in out.candidates}
+    sure = apply_policy(rec.model_copy(update={"versions": {"rl_confidence": "0.91"}}), "rl-ppo")
+    assert sure.selected_candidate_id == "rl-ppo" and sure.fallback_used == []
+
+
 # ---------------------------------------------------------------- copilot
 
 def test_template_explanation_covers_section_9(snap, rec):

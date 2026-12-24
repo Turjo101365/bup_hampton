@@ -238,7 +238,8 @@ def test_the_agents_review_the_selected_rl_plan(base_snapshot, sample_legs, monk
     intel = IntelligenceService()
     rl_leg = sample_legs[0].model_copy(update={"quantity": 1234.0})
     monkeypatch.setattr(intel.rl_predictor, "predict_recommendation",
-                        lambda *_: {"is_valid": True, "allocation_leg": rl_leg})
+                        lambda *_: {"is_valid": True, "allocation_leg": rl_leg, "confidence": 0.95})
+    monkeypatch.setattr(intel.rl_predictor, "loaded", True)
     seen = {}
 
     def deliberate(**kwargs):

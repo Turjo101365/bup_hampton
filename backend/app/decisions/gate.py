@@ -36,6 +36,7 @@ MANUAL_BELOW = 0.60
 HEALTHY_TICKS_TO_CLIMB = 3
 TWIN_SAMPLES = 20
 TWIN_PRIOR = 0.85  # before the first verified decision
+RL_MIN_CONFIDENCE = 0.80  # below this the RL plan is shown for comparison but never selected
 
 
 @dataclass(frozen=True)
