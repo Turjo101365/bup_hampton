@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 from typing import Any
+
 import yaml
 
 from app.obs.logging import log_event

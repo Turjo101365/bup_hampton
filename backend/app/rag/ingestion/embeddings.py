@@ -9,7 +9,7 @@ import hashlib
 import math
 import os
 import re
-from typing import Sequence
+from collections.abc import Sequence
 
 
 def cosine_similarity(vec_a: Sequence[float], vec_b: Sequence[float]) -> float:
@@ -19,7 +19,7 @@ def cosine_similarity(vec_a: Sequence[float], vec_b: Sequence[float]) -> float:
     dot = 0.0
     norm_a = 0.0
     norm_b = 0.0
-    for a, b in zip(vec_a, vec_b):
+    for a, b in zip(vec_a, vec_b, strict=True):
         dot += a * b
         norm_a += a * a
         norm_b += b * b
@@ -78,7 +78,7 @@ class EmbeddingGenerator:
                 if res.status_code == 200:
                     data = res.json()
                     return [item["embedding"] for item in data["data"]]
-                raise RuntimeError(f"OpenAI embedding error {res.status_code}: {res.text}")
+                raise RuntimeError(f"OpenAI embedding error {res.status_code}: {res.text}") from None
 
     def _embed_deterministic(self, text: str) -> list[float]:
         """In-process deterministic feature hashing vector generator.

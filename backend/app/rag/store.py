@@ -5,11 +5,9 @@ retrieval, and JSONL disk journal fallback.
 """
 from __future__ import annotations
 
-import asyncio
 import json
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any
 
 from app.obs.logging import log_event
 from app.rag.ingestion.chunker import DocumentChunk

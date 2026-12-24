@@ -7,11 +7,11 @@ forecasts, route availabilities, in-transit volumes, disruptions, and temporal f
 from __future__ import annotations
 
 from typing import Any
+
 import numpy as np
 
 from app.contracts import (
     FUELS,
-    FuelType,
     NetworkSnapshot,
     RouteStatus,
     StationStatus,

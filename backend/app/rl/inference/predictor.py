@@ -10,11 +10,9 @@ import json
 import time
 from pathlib import Path
 from typing import Any
-import numpy as np
 
-from app.contracts import AllocationLeg, ComponentHealth, NetworkSnapshot
+from app.contracts import ComponentHealth, NetworkSnapshot
 from app.obs.logging import log_event
-from app.obs.metrics import FALLBACKS
 from app.rl.agents.ppo_agent import PPOAgent
 from app.rl.environment.action import RLActionSpace, validate_action
 from app.rl.environment.state import RLStateExtractor

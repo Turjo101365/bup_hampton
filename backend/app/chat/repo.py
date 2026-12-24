@@ -4,7 +4,6 @@ from __future__ import annotations
 import asyncio
 import json
 from collections import OrderedDict, deque
-from datetime import UTC, datetime
 from pathlib import Path
 
 from app.chat.contracts import ChatMessage

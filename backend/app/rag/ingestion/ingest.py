@@ -63,7 +63,7 @@ class IngestionEngine:
             # Batch generate embeddings for all new/modified chunks
             chunk_texts = [c.content for c in all_chunks]
             embeddings = self.embedder.embed_texts(chunk_texts)
-            for chunk, emb in zip(all_chunks, embeddings):
+            for chunk, emb in zip(all_chunks, embeddings, strict=True):
                 chunk.embedding = emb
 
             # Save in store
@@ -100,7 +100,7 @@ class IngestionEngine:
         if chunks:
             chunk_texts = [c.content for c in chunks]
             embeddings = self.embedder.embed_texts(chunk_texts)
-            for chunk, emb in zip(chunks, embeddings):
+            for chunk, emb in zip(chunks, embeddings, strict=True):
                 chunk.embedding = emb
             self.store.save_documents_and_chunks(loaded, chunks)
 

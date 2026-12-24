@@ -6,9 +6,9 @@ Penalizes stockouts, invalid allocations, capacity violations, and reserve breac
 """
 from __future__ import annotations
 
-from typing import Any
-import yaml
 from pathlib import Path
+
+import yaml
 
 from app.contracts import AllocationLeg, NetworkSnapshot
 

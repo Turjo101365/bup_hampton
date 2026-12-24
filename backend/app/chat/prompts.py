@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.contracts import NetworkSnapshot, Recommendation
+from app.contracts import NetworkSnapshot
 
 SYSTEM_PROMPT = """You are FuelGuard AI Assistant, an expert conversational operational copilot for FuelGuard.
 FuelGuard is a resilient decision-support system for fuel supply operations built for the BUP CSE Fest 2026 hackathon.

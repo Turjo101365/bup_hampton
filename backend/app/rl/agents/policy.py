@@ -1,11 +1,11 @@
 """Actor-Critic Neural Network Policy for Fuel Supply Allocation."""
 from __future__ import annotations
 
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.distributions.categorical import Categorical
-import numpy as np
 
 
 class ActorCriticNetwork(nn.Module):

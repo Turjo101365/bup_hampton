@@ -1,5 +1,4 @@
 """Unit tests for FuelGuard Reinforcement Learning Subsystem."""
-from pathlib import Path
 import pytest
 from starlette.testclient import TestClient
 
@@ -15,15 +14,13 @@ from app.contracts import (
     Station,
     StationStatus,
 )
-from app.decisions.gate import Guardrails
 from app.main import create_app
-from app.rl.agents.policy import ActorCriticNetwork
 from app.rl.agents.ppo_agent import PPOAgent
 from app.rl.environment.action import RLActionSpace, validate_action
-from app.rl.environment.fuel_env import FuelSupplyEnv, _create_default_snapshot
+from app.rl.environment.fuel_env import FuelSupplyEnv
 from app.rl.environment.reward import RewardCalculator
 from app.rl.environment.state import RLStateExtractor
-from app.rl.inference.predictor import RLPredictor, get_rl_predictor
+from app.rl.inference.predictor import get_rl_predictor
 
 
 @pytest.fixture

@@ -9,7 +9,6 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from app.rag.ingestion.chunker import DocumentChunk
 from app.rag.ingestion.embeddings import EmbeddingGenerator, cosine_similarity
 from app.rag.retrieval.filters import MetadataFilter, apply_filters
 from app.rag.store import RAGStore
