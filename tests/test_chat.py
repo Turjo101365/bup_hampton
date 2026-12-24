@@ -1,4 +1,5 @@
 """Tests for FuelGuard AI Chatbot (contracts, repo, service, and API routes)."""
+import asyncio
 from pathlib import Path
 import pytest
 from starlette.testclient import TestClient
@@ -106,18 +107,17 @@ def test_chat_repo_memory_and_sliding_window(tmp_path):
     assert repo.get_history(conv_id) == []
 
 
-@pytest.mark.asyncio
-async def test_chat_service_fallback(mock_snapshot, tmp_path):
+def test_chat_service_fallback(mock_snapshot, tmp_path):
     repo = ChatRepo(dsn=None, buffer_path=tmp_path / "buffer.jsonl")
     # No API key -> deterministic fallback
     service = ChatService(repo=repo, api_key="")
 
-    res = await service.chat(
+    res = asyncio.run(service.chat(
         user_message="What is the current simulation tick?",
         conversation_id=None,
         snapshot=mock_snapshot,
         current_view=None,
-    )
+    ))
 
     assert res.source == "knowledge_base"
     assert "Tick" in res.message

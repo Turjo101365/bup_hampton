@@ -190,7 +190,9 @@ def test_b6_stale_data_flagging(review_snapshot):
 def test_c3_twin_future_fields(review_snapshot):
     intel = IntelligenceService()
     rec = intel.evaluate_and_recommend(review_snapshot)
-    assert len(rec.futures) == 3
+    # the RL agent adds a fourth future when its proposal passes the guardrails
+    assert [f.candidate_id for f in rec.futures][:3] == ["noop", "greedy-v1", "lp-v2"]
+    assert {f.candidate_id for f in rec.futures[3:]} <= {"rl-ppo"}
 
     for f in rec.futures:
         assert f.label != ""
@@ -203,11 +205,9 @@ def test_c4_recommendation_candidates(review_snapshot):
     intel = IntelligenceService()
     rec = intel.evaluate_and_recommend(review_snapshot)
 
-    assert len(rec.candidates) == 3
     cand_ids = [c.id for c in rec.candidates]
-    assert "noop" in cand_ids
-    assert "greedy-v1" in cand_ids
-    assert "lp-v2" in cand_ids
+    assert cand_ids[:3] == ["noop", "greedy-v1", "lp-v2"]
+    assert set(cand_ids[3:]) <= {"rl-ppo"}
     assert rec.selected_candidate_id in ["lp-v2", "greedy-v1"]
     assert "policy" in rec.versions
     assert "forecast_model" in rec.versions

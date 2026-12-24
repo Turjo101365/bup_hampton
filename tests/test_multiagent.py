@@ -231,3 +231,20 @@ def test_intelligence_service_multiagent_integration(base_snapshot):
     assert rec.multiagent_decision.primary_provider == "openai"
     assert rec.multiagent_decision.selected_policy == rec.selected_candidate_id
     assert rec.confidence > 0.0
+
+
+def test_the_agents_review_the_selected_rl_plan(base_snapshot, sample_legs, monkeypatch):
+    monkeypatch.setenv("DEFAULT_POLICY", "rl-ppo")
+    intel = IntelligenceService()
+    rl_leg = sample_legs[0].model_copy(update={"quantity": 1234.0})
+    monkeypatch.setattr(intel.rl_predictor, "predict_recommendation",
+                        lambda *_: {"is_valid": True, "allocation_leg": rl_leg})
+    seen = {}
+
+    def deliberate(**kwargs):
+        seen.update(kwargs)
+
+    monkeypatch.setattr(intel.multiagent, "evaluate_and_deliberate", deliberate)
+    intel.evaluate_and_recommend(base_snapshot)
+    assert seen["candidate_id"] == "rl-ppo"
+    assert [leg.quantity for leg in seen["candidate_legs"]] == [1234.0]

@@ -287,7 +287,7 @@ class IntelligenceService:
                     risks=risks,
                     signals=signals,
                     candidate_id=selected_candidate_id,
-                    candidate_legs=lp_legs if selected_candidate_id == "lp-v2" else greedy_legs,
+                    candidate_legs=next(c.legs for c in candidates if c.id == selected_candidate_id),
                     twin_futures=twin_futures,
                 )
                 if multiagent_decision:
