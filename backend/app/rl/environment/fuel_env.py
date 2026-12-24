@@ -3,6 +3,7 @@
 Implements standard gym.Env interface using official FuelGuard NetworkSnapshot contracts,
 realistic fuel demand physics, in-transit delivery tracking, and configurable reward weights.
 """
+
 from __future__ import annotations
 
 import copy
@@ -35,11 +36,22 @@ def _create_default_snapshot() -> NetworkSnapshot:
             pass
     # Minimal fallback snapshot if fixture not found
     from app.contracts import Depot, Route, Station
+
     return NetworkSnapshot(
         tick=0,
         depots=[
-            Depot(id="Gazipur", dispatch_capacity_per_tick=12000.0, capacity={f: 90000.0 for f in FUELS}, inventory={f: 75000.0 for f in FUELS}),
-            Depot(id="Patiya", dispatch_capacity_per_tick=11000.0, capacity={f: 80000.0 for f in FUELS}, inventory={f: 60000.0 for f in FUELS}),
+            Depot(
+                id="Gazipur",
+                dispatch_capacity_per_tick=12000.0,
+                capacity={f: 90000.0 for f in FUELS},
+                inventory={f: 75000.0 for f in FUELS},
+            ),
+            Depot(
+                id="Patiya",
+                dispatch_capacity_per_tick=11000.0,
+                capacity={f: 80000.0 for f in FUELS},
+                inventory={f: 60000.0 for f in FUELS},
+            ),
         ],
         stations=[
             Station(id="Tongi", capacity={f: 25000.0 for f in FUELS}, inventory={f: 8000.0 for f in FUELS}),
@@ -48,10 +60,34 @@ def _create_default_snapshot() -> NetworkSnapshot:
             Station(id="Agrabad", capacity={f: 25000.0 for f in FUELS}, inventory={f: 9000.0 for f in FUELS}),
         ],
         routes=[
-            Route(id="Route_1", source_depot_id="Gazipur", destination_station_id="Tongi", transit_ticks=1, max_shipment=5000.0),
-            Route(id="Route_2", source_depot_id="Gazipur", destination_station_id="Airport", transit_ticks=2, max_shipment=5000.0),
-            Route(id="Route_3", source_depot_id="Patiya", destination_station_id="Chittagong Port", transit_ticks=1, max_shipment=5000.0),
-            Route(id="Route_4", source_depot_id="Patiya", destination_station_id="Agrabad", transit_ticks=2, max_shipment=5000.0),
+            Route(
+                id="Route_1",
+                source_depot_id="Gazipur",
+                destination_station_id="Tongi",
+                transit_ticks=1,
+                max_shipment=5000.0,
+            ),
+            Route(
+                id="Route_2",
+                source_depot_id="Gazipur",
+                destination_station_id="Airport",
+                transit_ticks=2,
+                max_shipment=5000.0,
+            ),
+            Route(
+                id="Route_3",
+                source_depot_id="Patiya",
+                destination_station_id="Chittagong Port",
+                transit_ticks=1,
+                max_shipment=5000.0,
+            ),
+            Route(
+                id="Route_4",
+                source_depot_id="Patiya",
+                destination_station_id="Agrabad",
+                transit_ticks=2,
+                max_shipment=5000.0,
+            ),
         ],
         in_transit=[],
         events=[],
@@ -85,9 +121,7 @@ class FuelSupplyEnv(gym.Env):
 
         # Observation space: continuous normalized state vector
         obs_dim = self.state_extractor.dim
-        self.observation_space = spaces.Box(
-            low=0.0, high=10.0, shape=(obs_dim,), dtype=np.float32
-        )
+        self.observation_space = spaces.Box(low=0.0, high=10.0, shape=(obs_dim,), dtype=np.float32)
 
         # Episode tracking
         self.current_tick = 0
@@ -121,9 +155,7 @@ class FuelSupplyEnv(gym.Env):
         }
         return obs, info
 
-    def step(
-        self, action: int
-    ) -> tuple[np.ndarray, float, bool, bool, dict[str, Any]]:
+    def step(self, action: int) -> tuple[np.ndarray, float, bool, bool, dict[str, Any]]:
         snapshot_before = copy.deepcopy(self.current_snapshot)
         self.current_tick += 1
         self.current_snapshot.tick = self.current_tick
@@ -172,9 +204,7 @@ class FuelSupplyEnv(gym.Env):
                 st = self.current_snapshot.station_map.get(in_leg.station_id)
                 if st:
                     cap = st.capacity.get(in_leg.fuel_type, 25000.0)
-                    st.inventory[in_leg.fuel_type] = min(
-                        cap, st.inventory.get(in_leg.fuel_type, 0.0) + in_leg.quantity
-                    )
+                    st.inventory[in_leg.fuel_type] = min(cap, st.inventory.get(in_leg.fuel_type, 0.0) + in_leg.quantity)
             else:
                 remaining_in_transit.append(in_leg)
         self.current_snapshot.in_transit = remaining_in_transit
@@ -233,4 +263,6 @@ class FuelSupplyEnv(gym.Env):
         return obs, reward, terminated, truncated, info
 
     def render(self):
-        print(f"[FuelSupplyEnv] Tick {self.current_tick}: Reward={self.cumulative_reward:.2f}, Unmet={self.cumulative_unmet:.0f}L")
+        print(
+            f"[FuelSupplyEnv] Tick {self.current_tick}: Reward={self.cumulative_reward:.2f}, Unmet={self.cumulative_unmet:.0f}L"
+        )

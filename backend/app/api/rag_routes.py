@@ -1,4 +1,5 @@
 """FastAPI endpoints for FuelGuard RAG knowledge ingestion and search."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -21,7 +22,9 @@ class IngestRequest(BaseModel):
 
 class SearchRequest(BaseModel):
     query: str = Field(..., min_length=2, max_length=1000, description="Natural language search query")
-    category: str | list[str] | None = Field(None, description="Category filter (e.g. rules_policies, project_documents)")
+    category: str | list[str] | None = Field(
+        None, description="Category filter (e.g. rules_policies, project_documents)"
+    )
     top_k: int = Field(5, ge=1, le=50, description="Number of results to return")
     filters: dict[str, Any] | None = Field(None, description="Additional metadata filters")
 

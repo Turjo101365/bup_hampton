@@ -1,4 +1,5 @@
 """FuelGuard AI Chatbot Service."""
+
 from __future__ import annotations
 
 import os
@@ -152,7 +153,7 @@ class ChatService:
                     f"- **Mode**: `{rec.get('mode', 'prevention')}`\n"
                     f"- **Projected Unmet Demand Avoided**: ~{rec.get('projected_unmet_avoided', 0):.0f} L\n"
                     f"- **Proposed Dispatches**: {len(rec.get('legs', []))} legs\n"
-                    f"- **Confidence**: {gate.get('confidence', 0)*100:.1f}%\n"
+                    f"- **Confidence**: {gate.get('confidence', 0) * 100:.1f}%\n"
                     f"- **Human Review Required**: {'Yes' if gate.get('requires_human') else 'No (Auto-executable)'}\n\n"
                     f"You can review, modify, or approve these dispatches in the **Decision Center**."
                 )

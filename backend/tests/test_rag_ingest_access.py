@@ -1,4 +1,5 @@
-"""Ingesting makes documents readable for everyone who asks, so it needs the operator key and stays in the knowledge base."""
+"""Ingesting makes documents readable for everyone, so it needs the operator key and stays in the knowledge base."""
+
 import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient

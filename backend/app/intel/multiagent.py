@@ -64,11 +64,7 @@ class DemandForecasterAgent:
         if has_fallback_forecast:
             key_findings.append("Forecaster service running in fallback mode; baseline heuristic applied.")
 
-        status = (
-            "CRIT"
-            if any((r.hours_to_stockout or 99) < 4.0 for r in risks)
-            else ("WARN" if urgent_risks else "OK")
-        )
+        status = "CRIT" if any((r.hours_to_stockout or 99) < 4.0 for r in risks) else ("WARN" if urgent_risks else "OK")
         confidence = 0.92 if not has_fallback_forecast else 0.78
 
         summary = (
@@ -99,9 +95,7 @@ class SupplyLogisticsAgent:
         concerns = []
         status = "OK"
 
-        disrupted_routes = {
-            r_id: r for r_id, r in snapshot.route_map.items() if r.status != RouteStatus.AVAILABLE
-        }
+        disrupted_routes = {r_id: r for r_id, r in snapshot.route_map.items() if r.status != RouteStatus.AVAILABLE}
         if disrupted_routes:
             key_findings.append(f"{len(disrupted_routes)} route disruptions active in corridor network.")
 
@@ -134,10 +128,7 @@ class SupplyLogisticsAgent:
                     key_findings.append(f"Depot {d_id} dispatch planned: {qty:.0f}L (cap: {remaining_cap:.0f}L)")
 
         total_liters = sum(leg.quantity_liters for leg in candidate_legs)
-        summary = (
-            f"Logistics feasibility: {len(candidate_legs)} legs totaling {total_liters:.0f}L. "
-            f"Status is {status}."
-        )
+        summary = f"Logistics feasibility: {len(candidate_legs)} legs totaling {total_liters:.0f}L. Status is {status}."
 
         return AgentAssessment(
             role=AgentRole.SUPPLY_LOGISTICS,
@@ -229,7 +220,9 @@ class AdversarialCriticAgent:
         model: str = "meta-llama/Llama-3.1-8B-Instruct",
         timeout: float = 3.0,
     ):
-        self.api_key = api_key if api_key is not None else (os.getenv("HUGGINGFACE_API_KEY", "") or os.getenv("HF_TOKEN", ""))
+        self.api_key = (
+            api_key if api_key is not None else (os.getenv("HUGGINGFACE_API_KEY", "") or os.getenv("HF_TOKEN", ""))
+        )
         self.model = model or os.getenv("HF_MODEL", "meta-llama/Llama-3.1-8B-Instruct")
         self.timeout = timeout
         self.router_url = "https://router.huggingface.co/v1/chat/completions"
@@ -308,8 +301,7 @@ class AdversarialCriticAgent:
                 single_route_stations.append(s_id)
 
         critique_lines = [
-            f"Adversarial review over {len(candidate_legs)} legs: "
-            f"Counterfactual avoids {avoided:.0f}L unmet demand.",
+            f"Adversarial review over {len(candidate_legs)} legs: Counterfactual avoids {avoided:.0f}L unmet demand.",
         ]
         if single_route_stations:
             critique_lines.append(
@@ -378,8 +370,8 @@ class ExecutiveCoordinatorAgent:
                     "Synthesize reports from specialized agents (Demand, Logistics, Safety, and the HF Critic).\n"
                     "RULES:\n"
                     "1. Respond with valid JSON only matching this schema:\n"
-                    "   {\"selected_policy\": \"lp-v2\", \"consensus_score\": 0.92, \"requires_human\": false, "
-                    "\"verdict\": \"2 short sentences explaining decision tradeoff\"}\n"
+                    '   {"selected_policy": "lp-v2", "consensus_score": 0.92, "requires_human": false, '
+                    '"verdict": "2 short sentences explaining decision tradeoff"}\n'
                     "2. Follow standard FuelGuard wording: write 'X L projected unmet demand avoided vs the no-action "
                     "counterfactual' and never 'saved X L'.\n"
                     "3. Adhere strictly to the facts."
@@ -397,6 +389,7 @@ class ExecutiveCoordinatorAgent:
                 )
 
                 from openai import OpenAI
+
                 client = OpenAI(api_key=self.api_key, timeout=self.timeout)
                 res = client.chat.completions.create(
                     model=self.model,

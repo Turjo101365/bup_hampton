@@ -1,4 +1,5 @@
 """FuelGuard Chat API Endpoints (/api/chat/*)."""
+
 from __future__ import annotations
 
 import time
@@ -41,6 +42,7 @@ def _services(request: Request):
     if svc is None:
         from app.config import get_settings
         from app.main import build_services
+
         request.app.state.services = build_services(get_settings())
         return request.app.state.services
     return svc
@@ -69,7 +71,9 @@ async def send_chat_message(request: Request, body: ChatRequest) -> ChatResponse
     )
 
 
-@router.get("/history/{conversation_id}", response_model=ConversationHistoryResponse, summary="Retrieve conversation history")
+@router.get(
+    "/history/{conversation_id}", response_model=ConversationHistoryResponse, summary="Retrieve conversation history"
+)
 def get_chat_history(request: Request, conversation_id: str) -> ConversationHistoryResponse:
     svc = _services(request)
     messages = svc.chat.repo.get_history(conversation_id)

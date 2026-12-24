@@ -1,4 +1,5 @@
 """Unit and integration tests for FuelGuard RAG ingestion, retrieval, and API."""
+
 import pytest
 from starlette.testclient import TestClient
 
@@ -102,14 +103,32 @@ def test_embedding_generator_and_cosine():
 
 def test_metadata_filtering():
     c1 = DocumentChunk(
-        chunk_id="c1", document_id="d1", filename="f1.md", category="rules_policies",
-        document_type="policy", version="1.0", year=2026, section="reserves",
-        page=1, chunk_index=0, content="10% reserve", token_count=10
+        chunk_id="c1",
+        document_id="d1",
+        filename="f1.md",
+        category="rules_policies",
+        document_type="policy",
+        version="1.0",
+        year=2026,
+        section="reserves",
+        page=1,
+        chunk_index=0,
+        content="10% reserve",
+        token_count=10,
     )
     c2 = DocumentChunk(
-        chunk_id="c2", document_id="d2", filename="f2.md", category="project_documents",
-        document_type="architecture", version="1.0", year=2026, section="fastapi",
-        page=1, chunk_index=0, content="FastAPI backend", token_count=10
+        chunk_id="c2",
+        document_id="d2",
+        filename="f2.md",
+        category="project_documents",
+        document_type="architecture",
+        version="1.0",
+        year=2026,
+        section="fastapi",
+        page=1,
+        chunk_index=0,
+        content="FastAPI backend",
+        token_count=10,
     )
 
     chunks = [c1, c2]
@@ -130,16 +149,34 @@ def test_retriever_and_reranker(tmp_path):
     embedder = EmbeddingGenerator(dimension=128)
 
     c1 = DocumentChunk(
-        chunk_id="c1", document_id="d1", filename="reserve_policy.md", category="rules_policies",
-        document_type="policy", version="1.0", year=2026, section="rules",
-        page=1, chunk_index=0, content="Mandatory depot reserve policy requires 10% reserve for diesel.",
-        token_count=15, embedding=embedder.embed_query("Mandatory depot reserve policy requires 10% reserve for diesel.")
+        chunk_id="c1",
+        document_id="d1",
+        filename="reserve_policy.md",
+        category="rules_policies",
+        document_type="policy",
+        version="1.0",
+        year=2026,
+        section="rules",
+        page=1,
+        chunk_index=0,
+        content="Mandatory depot reserve policy requires 10% reserve for diesel.",
+        token_count=15,
+        embedding=embedder.embed_query("Mandatory depot reserve policy requires 10% reserve for diesel."),
     )
     c2 = DocumentChunk(
-        chunk_id="c2", document_id="d2", filename="architecture.md", category="project_documents",
-        document_type="architecture", version="1.0", year=2026, section="overview",
-        page=1, chunk_index=0, content="FuelGuard architecture uses FastAPI and React.",
-        token_count=10, embedding=embedder.embed_query("FuelGuard architecture uses FastAPI and React.")
+        chunk_id="c2",
+        document_id="d2",
+        filename="architecture.md",
+        category="project_documents",
+        document_type="architecture",
+        version="1.0",
+        year=2026,
+        section="overview",
+        page=1,
+        chunk_index=0,
+        content="FuelGuard architecture uses FastAPI and React.",
+        token_count=10,
+        embedding=embedder.embed_query("FuelGuard architecture uses FastAPI and React."),
     )
 
     store.save_documents_and_chunks([], [c1, c2])
@@ -164,14 +201,17 @@ def test_rag_pipeline_end_to_end(tmp_path):
     rules_dir.mkdir(parents=True)
 
     rule_file = rules_dir / "fuel_rules.md"
-    rule_file.write_text("""---
+    rule_file.write_text(
+        """---
 document_id: DOC-R-01
 category: rules_policies
 ---
 # Fuel Dispatch Rules
 Never dispatch fuel over a route with status DISRUPTED.
 Failed dispatches will not refund depot inventory.
-""", encoding="utf-8")
+""",
+        encoding="utf-8",
+    )
 
     store = RAGStore(dsn=None, buffer_path=tmp_path / "test_store.jsonl")
     pipeline = RAGPipeline(data_dir=rag_dir, store=store)

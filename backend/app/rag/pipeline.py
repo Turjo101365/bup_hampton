@@ -3,6 +3,7 @@
 Coordinates ingestion, semantic retrieval, re-ranking, and grounded source-attributed
 question answering.
 """
+
 from __future__ import annotations
 
 import os
@@ -101,21 +102,28 @@ class RAGPipeline:
 
         citations = []
         for r in results:
-            citations.append({
-                "source": r.source,
-                "document_id": r.document_id,
-                "section": r.section,
-                "page": r.page,
-                "category": r.category,
-                "score": round(r.score, 4),
-            })
+            citations.append(
+                {
+                    "source": r.source,
+                    "document_id": r.document_id,
+                    "section": r.section,
+                    "page": r.page,
+                    "category": r.category,
+                    "score": round(r.score, 4),
+                }
+            )
 
         # Answer synthesis: LLM if API key configured, otherwise grounded extractive synthesis
         openai_key = self.embedder.api_key
         if openai_key:
             try:
                 answer = self._synthesize_llm(query, results, openai_key)
-                return {"answer": answer, "sources": citations, "results": [r.as_dict() for r in results], "mode": "llm"}
+                return {
+                    "answer": answer,
+                    "sources": citations,
+                    "results": [r.as_dict() for r in results],
+                    "mode": "llm",
+                }
             except Exception as exc:
                 log_event("rag.llm_synthesis_failed", error=str(exc)[:150])
 
@@ -141,10 +149,14 @@ class RAGPipeline:
         )
 
         llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.1, api_key=api_key, timeout=10.0)
-        resp = llm.invoke([
-            SystemMessage(content="You are a precise technical assistant for the FuelGuard decision-support system."),
-            HumanMessage(content=prompt),
-        ])
+        resp = llm.invoke(
+            [
+                SystemMessage(
+                    content="You are a precise technical assistant for the FuelGuard decision-support system."
+                ),
+                HumanMessage(content=prompt),
+            ]
+        )
         return str(resp.content).strip()
 
     def _synthesize_extractive(self, query: str, results: list[RetrievalResult]) -> str:
@@ -157,7 +169,9 @@ class RAGPipeline:
 
         if len(results) > 1:
             other_sources = list(dict.fromkeys(r.source for r in results[1:3]))
-            summary_lines.append(f"\nAdditional relevant context found in: {', '.join(f'`{s}`' for s in other_sources)}.")
+            summary_lines.append(
+                f"\nAdditional relevant context found in: {', '.join(f'`{s}`' for s in other_sources)}."
+            )
 
         return "\n".join(summary_lines)
 
