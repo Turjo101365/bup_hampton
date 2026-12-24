@@ -76,6 +76,24 @@ async def test_precheck_dispatch_route_and_scheduled_disruption(fake_sim, store)
                      "PRECHECK_ROUTE_MISMATCH"]
 
 
+async def test_precheck_keeps_the_depot_reserve(fake_sim, store):
+    gazipur = next(d for d in fake_sim.world["depots"] if d["id"] == "depot-gazipur")
+    reserve = 0.10 * gazipur["capacity"]["PETROL"]
+    gazipur["inventory"]["PETROL"] = reserve + 2500
+    snap = await store.refresh()
+    codes = precheck(snap, [leg(*MIRPUR, "PETROL", 2000), leg(*MIRPUR, "PETROL", 1000), leg(*MIRPUR, "PETROL", 500)])
+    assert codes == [None, "PRECHECK_DEPOT_RESERVE", None]  # a blocked leg uses nothing: the 500 L still fit
+
+
+async def test_writer_does_not_post_below_the_depot_reserve(fake_sim, store):
+    gazipur = next(d for d in fake_sim.world["depots"] if d["id"] == "depot-gazipur")
+    gazipur["inventory"]["PETROL"] = 0.10 * gazipur["capacity"]["PETROL"] + 500
+    await store.refresh()
+    done = await AllocationWriter(store.client, store).submit("d-reserve", [leg(*MIRPUR, "PETROL", 1000)])
+    assert [(s.result, s.error_code) for s in done.submissions] == [("skipped", "PRECHECK_DEPOT_RESERVE")]
+    assert fake_sim.posted == {}
+
+
 async def test_writer_posts_splits_and_replays_idempotently(fake_sim, store):
     writer = AllocationWriter(store.client, store)
     r1 = await writer.submit("d1", [leg("route-gazipur-tongi", "depot-gazipur", "station-tongi", "DIESEL", 7000)])
