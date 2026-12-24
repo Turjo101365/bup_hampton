@@ -1,43 +1,8 @@
 /* FuelGuard operator console.
    Direction: calm, white-space heavy, one lime accent. Color means something: lime = healthy / primary action,
    amber = warning, restrained red = critical. Everything else stays neutral. Light theme only (projector + judges). */
-:root {
-  --bg: #f3f4f0; --surface: #ffffff; --sunken: #f1f2ee; --line: #e7e9e3; --line-2: #eff0ec;
-  --ink: #111412; --ink-2: #555b53; --ink-3: #8c9289;
-  --lime: #c8f25a; --lime-2: #b3e63a; --lime-soft: #f1fbd6; --lime-ink: #1d2b05;
-  --dark: #121512; --dark-2: #1c201b; --on-dark: #f4f6f0; --on-dark-2: #a6ada2;
-  --ok: #3f8f1f; --ok-bg: #eef8dc; --warn: #b26a00; --warn-bg: #fff3dc; --crit: #cc3b33; --crit-bg: #fdebea;
-  --act: #3f8f1f; --act-bg: #eef8dc;
-  --twin: #6b5bd6; --twin-bg: #efedfb;
-  --diesel: #4a4f48; --petrol: #7bbf1f; --octane: #d09a1a;
-  --grid: rgba(17, 20, 18, .04);
-  --f-display: "Inter Tight", "Inter", system-ui, sans-serif;
-  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
-  --r: 18px; --r-sm: 10px; --shadow: 0 1px 2px rgba(17, 20, 18, .04), 0 8px 24px rgba(17, 20, 18, .04);
-  color-scheme: light;
-}
-*, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font: 400 14px/1.5 var(--f-body); -webkit-font-smoothing: antialiased; }
-h1, h2, h3, h4 { font-family: var(--f-display); margin: 0; letter-spacing: -.02em; text-wrap: balance; }
-h1 { font-size: 30px; font-weight: 700; line-height: 1.1; }
-h2 { font-size: 22px; font-weight: 700; }
-h3 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
-p { margin: 0; }
-button { font: inherit; color: inherit; }
-a { color: var(--ink); text-underline-offset: 3px; }
-code, .mono { font-family: var(--f-mono); font-size: .86em; }
-:focus-visible { outline: 2px solid var(--lime-2); outline-offset: 2px; border-radius: 6px; }
-.num { font-variant-numeric: tabular-nums; }
-.muted { color: var(--ink-2); } .faint { color: var(--ink-3); } .small { font-size: 13px; } .xsmall { font-size: 12px; }
-.kicker { font: 600 11px/1.2 var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
-.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.between { justify-content: space-between; }
-.stack { display: flex; flex-direction: column; gap: 10px; }
-.grow { flex: 1; min-width: 0; }
-.link { color: var(--ink); font-weight: 600; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; }
-.link:hover { text-decoration: underline; }
+
+@import './styles/tokens.css';
 
 /* ---------- shell: sidebar + main ---------- */
 .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
