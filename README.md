@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/LightGBM-forecaster-9ACD32" alt="LightGBM forecaster">
   <img src="https://img.shields.io/badge/LangGraph-copilot-1C3C3C?logo=langchain&logoColor=white" alt="LangGraph copilot">
   <img src="https://img.shields.io/badge/Prometheus-Grafana-E6522C?logo=prometheus&logoColor=white" alt="Prometheus and Grafana">
-  <img src="https://img.shields.io/badge/tests-73%20passing-2ea44f" alt="73 tests passing">
+  <img src="https://img.shields.io/badge/tests-83%20passing-2ea44f" alt="83 tests passing">
   <img src="https://img.shields.io/badge/app-live%20on%20Render-46E3B7?logo=render&logoColor=black" alt="Live on Render">
 </p>
 
@@ -192,7 +192,7 @@ If an action breaks a guardrail, its confidence is below 0.80, or the model is u
 
 | Check | Command | Result |
 |---|---|---|
-| Backend tests (12 Dec 2026) | `cd backend && pytest -q` | 73 passed |
+| Backend tests (24 Dec 2026) | `cd backend && pytest -q` | 83 passed; `ruff check app tests` clean |
 | Reads under simulator faults | k6 `degraded-read`, 25 % simulator errors, 50 users | 0 errors in 7,913 requests (256 injected 503s absorbed by retries) |
 | Dashboard reads | k6 `dashboard-read`, 200 / 600 users | p95 37 ms / 177 ms, 0 errors |
 | Approve → submitted | k6 `e2e-submit`, before → after fix | p95 1.55 s → 483 ms |
@@ -254,7 +254,7 @@ Settings come from `.env`; see `.env.example`.
 | Database | Decision records buffer in memory and JSONL while PostgreSQL is down |
 | Fallbacks | Forecaster down → profile predictor; RL unavailable → LP or greedy; LLM fails → template explanation |
 | Copilot | An LLM answer with a number not in the facts is discarded and the template is shown |
-| Tests | 73 pytest tests: API, breaker, client, decisions, engine, RAG, RL, state and writer |
+| Tests | 83 pytest tests: API, operator key, breaker, client, decisions, engine, RAG, RL, state and writer |
 
 ## Limitations
 
