@@ -8,6 +8,9 @@ stricter than the simulator's own, on purpose. We verified in hour one that:
 So we count in-transit fuel against tank headroom and refuse to post over a route that has a
 disruption scheduled at departure time. Both mistakes would destroy fuel.
 
+The depot reserve is ours too: the simulator would empty a depot. The gate reports it before review, and
+the check here keeps it when an operator approves or changes a plan.
+
 Idempotency keys are deterministic (fg-{decision_id}-{leg}), so a retried submission never creates a
 second shipment.
 """
@@ -17,6 +20,7 @@ import asyncio
 from collections import defaultdict
 
 from app.contracts import AllocationLeg, NetworkSnapshot, SubmitAllocationsResponse, SubmittedAllocation
+from app.decisions.gate import Guardrails
 from app.obs.logging import log_event
 from app.obs.metrics import ALLOCATIONS
 from app.sim.client import SimulatorClient
@@ -46,7 +50,8 @@ def split_leg(leg: AllocationLeg, max_shipment: float) -> list[AllocationLeg]:
     return parts
 
 
-def precheck(snap: NetworkSnapshot, legs: list[AllocationLeg]) -> list[str | None]:
+def precheck(snap: NetworkSnapshot, legs: list[AllocationLeg],
+             reserve: float = Guardrails.depot_reserve_fraction) -> list[str | None]:
     """Return one error code (or None) per leg, simulating the effect of earlier legs in the batch."""
     routes = {r.id: r for r in snap.routes}
     depots = {d.id: d for d in snap.depots}
@@ -68,6 +73,7 @@ def precheck(snap: NetworkSnapshot, legs: list[AllocationLeg]) -> list[str | Non
     for leg in legs:
         route, depot, station = routes.get(leg.route_id), depots.get(leg.source_depot_id), stations.get(leg.station_id)
         fuel = leg.fuel_type
+        left = depot.inventory.get(fuel, 0) - depot_used[(depot.id, fuel)] - leg.quantity if depot else 0.0
         if route is None or depot is None or station is None:
             code = "PRECHECK_NOT_FOUND"
         elif route.source_depot_id != depot.id or route.destination_station_id != station.id:
@@ -78,8 +84,10 @@ def precheck(snap: NetworkSnapshot, legs: list[AllocationLeg]) -> list[str | Non
             code = "PRECHECK_STATION_CLOSED"
         elif leg.quantity > route.max_shipment + EPS:
             code = "PRECHECK_ROUTE_CAPACITY"
-        elif depot.inventory.get(fuel, 0) - depot_used[(depot.id, fuel)] < leg.quantity - EPS:
+        elif left < -EPS:
             code = "PRECHECK_INSUFFICIENT_INVENTORY"
+        elif left < reserve * depot.capacity.get(fuel, 0) - EPS:
+            code = "PRECHECK_DEPOT_RESERVE"
         elif dispatch_used[depot.id] + leg.quantity > depot.dispatch_capacity_per_tick + EPS:
             code = "PRECHECK_DISPATCH_CAPACITY"
         elif (station.inventory.get(fuel, 0) + arriving[(station.id, fuel)] + leg.quantity

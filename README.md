@@ -192,7 +192,7 @@ If an action breaks a guardrail, its confidence is below 0.80, or the model is u
 
 | Check | Command | Result |
 |---|---|---|
-| Backend tests (24 Dec 2026) | `cd backend && pytest -q` | 83 passed; `ruff check app tests` clean |
+| Backend tests (24 Dec 2026) | `cd backend && pytest -q` | 85 passed; `ruff check app tests` clean |
 | Reads under simulator faults | k6 `degraded-read`, 25 % simulator errors, 50 users | 0 errors in 7,913 requests (256 injected 503s absorbed by retries) |
 | Dashboard reads | k6 `dashboard-read`, 200 / 600 users | p95 37 ms / 177 ms, 0 errors |
 | Approve → submitted | k6 `e2e-submit`, before → after fix | p95 1.55 s → 483 ms |

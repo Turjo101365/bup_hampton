@@ -23,7 +23,7 @@ It is critical to distinguish official simulator engine constraints from FuelGua
 | In-Transit Headroom Limit | FuelGuard Writer & Gate | `PRECHECK_TANK_HEADROOM` | Simulator clips at capacity; excess fuel permanently lost |
 | Route Disruption Prohibition | FuelGuard Writer & Gate | `PRECHECK_ROUTE_DISRUPTED` | Allocation fails; deducted depot fuel is NOT refunded |
 | Depot Minimum Reserve | FuelGuard Gate & Writer | `PRECHECK_DEPOT_RESERVE` | Depletion of emergency strategic reserves |
-| Station Outage Prohibition | FuelGuard Writer & Gate | `PRECHECK_STATION_OUTAGE` | Shipments arrive at closed station |
+| Station Outage Prohibition | FuelGuard Writer & Gate | `PRECHECK_STATION_CLOSED` | Shipments arrive at closed station |
 | Single-Tick Dispatch Limit | Simulator & FuelGuard | `PRECHECK_DISPATCH_CAPACITY` | Simulator rejects with HTTP 409 |
 | Route Max Shipment Cap | FuelGuard Writer Split | Automated Split | Simulator rejects shipments exceeding route maximum |
 
