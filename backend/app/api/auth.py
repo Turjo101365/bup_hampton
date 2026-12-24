@@ -5,6 +5,9 @@ from fastapi import APIRouter, Depends, Header, HTTPException, status
 
 from app.config import get_settings
 
+# The key of the public demo, also the default in the web console
+DEMO_OPERATOR_KEY = "dev-operator-key"
+
 
 def require_operator(x_operator_key: str | None = Header(default=None)) -> None:
     expected = get_settings().operator_key.get_secret_value()
@@ -26,8 +29,9 @@ def auth_status(x_operator_key: str | None = Header(default=None)):
     expected = settings.operator_key.get_secret_value()
     writes_enabled = bool(expected)
     is_valid = bool(expected and x_operator_key and secrets.compare_digest(x_operator_key, expected))
-    is_dev = settings.deployment_version == "dev" or expected == "dev-operator-key"
-    dev_key = expected if is_dev else None
+    # Only the published demo key is ever sent back; a key of your own stays secret, whatever the version says.
+    dev_key = DEMO_OPERATOR_KEY if secrets.compare_digest(expected, DEMO_OPERATOR_KEY) else None
+    is_dev = settings.deployment_version == "dev" or dev_key is not None
     return {
         "writes_enabled": writes_enabled,
         "is_valid": is_valid,
