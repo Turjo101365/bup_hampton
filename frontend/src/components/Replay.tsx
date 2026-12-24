@@ -7,7 +7,7 @@ interface Step { stage: string; reached: boolean; say: string; data: unknown }
 function steps(r: DecisionRecord): Step[] {
   const rec = r.recommendation;
   const futures = rec ? (rec.futures?.length ? rec.futures : rec.twin_futures ?? []) : [];
-  const out = r.outcome as { actual_network_unmet_l?: number; allocation_statuses?: Record<string, string>; complete?: boolean } | null;
+  const out = r.outcome as { actual_network_unmet_l?: number; allocation_statuses?: Record<string, string>; complete?: boolean; reason?: string } | null;
   return [
     { stage: 'Observed', reached: true, say: `Step ${r.sim_tick}: ${rec?.signals.length ?? 0} signal(s) in the network snapshot.`,
       data: { tick: r.sim_tick, signals: rec?.signals.map((s) => s.message) } },
@@ -21,7 +21,7 @@ function steps(r: DecisionRecord): Step[] {
       data: r.approval },
     { stage: 'Submitted', reached: r.submissions.length > 0, say: r.submissions.length ? `${r.submissions.filter((s) => s.result === 'accepted').length} of ${r.submissions.length} leg(s) accepted by the simulator.` : 'Nothing sent.',
       data: r.submissions.map((s) => ({ key: s.idempotency_key, result: s.result, allocation: s.sim_allocation_id, code: s.error_code })) },
-    { stage: 'Outcome', reached: !!out, say: out ? (out.complete === false ? 'Horizon ended but history no longer covers it.' : `Actual network unmet over the horizon: ${litres(out.actual_network_unmet_l)}.`) : 'Horizon not over yet.',
+    { stage: 'Outcome', reached: !!out, say: out ? (out.complete === false ? `Not scored: ${out.reason ?? 'demand history no longer covers the horizon'}.` : `Actual network unmet over the horizon: ${litres(out.actual_network_unmet_l)}.`) : 'Horizon not over yet.',
       data: out },
     { stage: 'Twin verified', reached: !!r.twin_check, say: r.twin_check ? `Projected ${litres(r.twin_check.predicted_l)} vs actual ${litres(r.twin_check.actual_l)}: error ${litres(r.twin_check.error_l)}, fed back into confidence.` : 'Not verified (still open, modified or rejected).',
       data: r.twin_check },

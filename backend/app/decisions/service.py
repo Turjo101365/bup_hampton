@@ -21,6 +21,7 @@ from app.sim.errors import SimulatorError
 from app.state.store import StateStore
 
 REVIEWABLE = ("projected", "gated")
+RESET = "simulator was reset"
 
 
 def normalize_recommendation(rec: Recommendation) -> Recommendation:
@@ -97,11 +98,22 @@ class DecisionService:
         expired = 0
         for record in self.repo.by_stage(*REVIEWABLE):
             if record.sim_tick > current_tick or current_tick - record.sim_tick > ttl_ticks:
-                reason = ("simulator was reset" if record.sim_tick > current_tick
+                reason = (RESET if record.sim_tick > current_tick
                           else f"expired: older than {ttl_ticks} ticks, the network has changed")
-                await self.reject(record.decision_id, by="system", reason=reason)
+                try:
+                    await self.reject(record.decision_id, by="system", reason=reason)
+                except DecisionError:  # an operator decided it in the meantime
+                    continue
                 expired += 1
         return expired
+
+    async def housekeep(self) -> None:
+        """The background round: close old reviews first, then score the decisions whose horizon has ended."""
+        snap = self.store.snapshot
+        if snap is None or snap.freshness.stale:
+            return
+        await self.expire_stale(snap.tick)
+        await self.check_outcomes()
 
     async def reject(self, decision_id: str, by: str, reason: str) -> DecisionRecord:
         record = self._reviewable(decision_id)
@@ -122,6 +134,10 @@ class DecisionService:
         for record in self.repo.by_stage("submitted", "approved"):
             rec = record.recommendation
             horizon = max((f.horizon_ticks for f in rec.futures), default=24)
+            if record.sim_tick > snap.tick:  # from the run before a reset: the new run says nothing about it
+                await self._save(record.model_copy(update={"stage": "outcome",
+                                                           "outcome": {"complete": False, "reason": RESET}}))
+                continue
             if snap.tick < record.sim_tick + horizon:
                 continue
             try:
